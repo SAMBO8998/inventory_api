@@ -12,4 +12,4 @@ Route::get('/user', function (Request $request) {
 Route::apiResource('categories', CategoryController::class);
 Route::apiResource('/products', ProductsController::class);
 Route::apiResource('/customers', CustomerController::class);
-Route::apiResource('/supplier', SupplierController::class);
+Route::apiResource('/suppliers', SupplierController::class);

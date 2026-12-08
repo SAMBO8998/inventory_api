@@ -37,7 +37,7 @@ class CustomerController extends Controller
             return response()->json([
                 'status'    => false,
                 'message'   => $validator->errors()
-            ]);
+            ], 422);
         }
         $createcustomer = Customer::create([
             'name' => $request->name,
@@ -93,7 +93,7 @@ class CustomerController extends Controller
         if($validator->fails()){
             return response()->json([
                 'status'    => false,
-                'data'      => $updatecustomer->errors()
+                'message'   => $validator->errors()
             ], 422);
         }
         $updatecustomer->update([

@@ -12,4 +12,10 @@ class Purchase extends Model
         'total_amount',
         'status'
     ];
+    public function supplier(){
+        return $this->belongsTo(Supplier::class);
+    }
+    public function item(){
+        return $this->hasMany(PurchaseItem::class);
+    }
 }

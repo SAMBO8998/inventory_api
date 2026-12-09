@@ -2,6 +2,8 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ProductsController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\PurchaseitemControlr;
 use App\Http\Controllers\SupplierController;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -13,4 +15,4 @@ Route::apiResource('categories', CategoryController::class);
 Route::apiResource('/products', ProductsController::class);
 Route::apiResource('/customers', CustomerController::class);
 Route::apiResource('/suppliers', SupplierController::class);
-
+Route::apiResource('/purchases', PurchaseController::class);

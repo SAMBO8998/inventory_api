@@ -13,6 +13,10 @@ return new class extends Migration
     {
         Schema::create('sales', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('customer_id')->nullable()->constrained()->nullOnDelete();
+            $table->date('sale_date');
+            $table->decimal('total_amount', 10, 2)->default(0);
+            $table->string('status')->default('completed');
             $table->timestamps();
         });
     }

@@ -157,10 +157,7 @@ public function store(Request $request)
                 //Add new stock
                 $product = Product::where('id', $item['product_id'])
                 ->lockForUpdate()->firstOrFail();
-                // $product->increment($item['quantity']);
-                $product->update([
-                    'quantity' => $item['quantity']
-                ]);
+                $product->increment('quantity', $item['quantity']);
          }
             // update purchase information
             $purchase->update([

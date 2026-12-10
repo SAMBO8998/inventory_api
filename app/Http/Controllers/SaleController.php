@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
+use App\Models\Sale;
+use App\Models\SaleItem;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 class SaleController extends Controller
 {
     /**
@@ -11,15 +15,79 @@ class SaleController extends Controller
      */
     public function index()
     {
-        //
+        $sale = Sale::with([
+            'customer',
+            'items.product'
+        ])->get();
+        return response()->json([
+            'status' => true,
+            'data' => $sale
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
+    //============POST: Create Sale (ដកស្តុក)
     public function store(Request $request)
     {
-        //
+        $validator = Validator::make($request->all(),[
+            'customer_id' => 'nullable|exists:customers,id',
+            'sale_date' => 'required|date',
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.unit_price' => 'required|numeric|min:0'
+        ]);
+        if($validator->fails()){
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()
+            ], 422);
+        }
+        try {
+            $sale =DB::transaction(function () use ($request){
+                $total = 0;
+                foreach ($request->items as $item){
+                    $total += $item['quantity'] * $item['unit_price'];
+                }
+                $createsale = Sale::create([
+                    'customer_id' => $request->customer_id,
+                    'sale_date' => $request->sale_date,
+                    'total_amount' => $total,
+                    'status' => 'completed'
+                ]);
+                foreach ($request->items as $item){
+                    $product = Product::where('id', $item['product_id'])
+                    ->lockForUpdate()->firstOrFail();
+                    if($product->quantity < $item['quantity']){
+                        throw new \Exception(
+                            'Not Enough Stock for Product:' . $product->name
+                        );
+                    }
+                    $subtotal = $item['quantity'] * $item['unit_price'];
+                    SaleItem::create([
+                        'sale_id' => $createsale->id,
+                        'product_id' => $item['product_id'],
+                        'quantity' => $item['quantity'],
+                        'unit_price' => $item['unit_price'],
+                        'subtotal' => $subtotal
+                    ]);
+                    $product->decrement('quantity', $item['quantity']);
+                }
+                return $createsale;
+            });
+            return response()->json([
+                'status' => true,
+                'message' => "Sale Created Successfully",
+                'data' => $sale->load('items.product','customer')
+            ], 201);
+        } catch (\Exception $e){
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage()
+            ], 422);
+        }
     }
 
     /**

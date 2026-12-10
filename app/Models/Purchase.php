@@ -15,7 +15,7 @@ class Purchase extends Model
     public function supplier(){
         return $this->belongsTo(Supplier::class);
     }
-    public function item(){
+    public function items(){
         return $this->hasMany(PurchaseItem::class);
     }
 }

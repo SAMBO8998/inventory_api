@@ -16,6 +16,6 @@ class Sale extends Model
         return $this->belongsTo(Customer::class, 'customer_id');
     }
     public function items(){
-        return $this->hasMany(Sale::class, 'sale_id', 'id');
+        return $this->hasMany(SaleItem::class, 'sale_id', 'id');
     }
 }

@@ -1,4 +1,6 @@
 <?php
+
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
@@ -15,17 +17,44 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::apiResource('categories', CategoryController::class);
-Route::apiResource('/products', ProductsController::class);
-Route::apiResource('/customers', CustomerController::class);
-Route::apiResource('/suppliers', SupplierController::class);
-Route::apiResource('/purchases', PurchaseController::class);
-Route::apiResource('/sales', SaleController::class);
+//Public API
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
 
-//Stock Management
-Route::get('/stock', [StockController::class, 'index']);
-Route::get('/lowstock', [StockController::class, 'lowStock']);
-Route::put('/adjustment/{id}', [StockController::class,'adjustment']);
+//Protected API
+Route::middleware('auth:sanctum')->group(function(){
+    // Logout
+    Route::post('/logout', [AuthController::class, 'logout']);
 
-//total Products, Total Sales, Total Purchases,  Total Revenue
-Route::get('/dashboard', [DashboardController::class, 'index']);
+    // Categories
+    Route::apiResource('categories', CategoryController::class);
+
+    //products
+    Route::apiResource('/products', ProductsController::class);
+
+    // customers
+    Route::apiResource('/customers', CustomerController::class);
+
+    // suppliers
+    Route::apiResource('/suppliers', SupplierController::class);
+
+    // purchases
+    Route::apiResource('/purchases', PurchaseController::class);
+
+    // sales
+    Route::apiResource('/sales', SaleController::class);
+
+    //Stock Management
+    Route::get('/stock', [StockController::class, 'index']);
+    Route::get('/lowstock', [StockController::class, 'lowStock']);
+    Route::put('/adjustment/{id}', [StockController::class,'adjustment']);
+    
+    //total Products, Total Sales, Total Purchases,  Total Revenue
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+});
+
+
+
+
+
+

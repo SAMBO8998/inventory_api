@@ -6,52 +6,59 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\PurchaseController;
-use App\Http\Controllers\PurchaseitemControlr;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\SupplierController;
-use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
 //Public API
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-//Protected API
-Route::middleware('auth:sanctum')->group(function(){
-    // Logout
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', function (Request $request){
+        return $request->user();
+    });
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Categories
-    Route::apiResource('categories', CategoryController::class);
+    //admin and staff
+    Route::middleware('role:admin,staff')->group(function () {
+        //view products
+        Route::get('/products', [ProductsController::class, 'index']);
+        Route::get('/products/{product}', [ProductsController::class, 'show']);
 
-    //products
-    Route::apiResource('/products', ProductsController::class);
+        //view category
+        Route::get('/categories', [CategoryController::class, 'index']);
+        Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
-    // customers
-    Route::apiResource('/customers', CustomerController::class);
+        // create sale
+        Route::post('sales', [SaleController::class, 'store']);
+    });
+    // admin only
+    Route::middleware('role:admin')->group(function () {
+        Route::apiResource('products', ProductsController::class)->except(['index', 'show']);
+        Route::apiResource('categories', CategoryController::class)->except(['index', 'show']);
+        Route::apiResource('customers', CustomerController::class);
+        Route::apiResource('suppliers', SupplierController::class);
+        Route::apiResource('purchases', PurchaseController::class);
 
-    // suppliers
-    Route::apiResource('/suppliers', SupplierController::class);
+        // Other Sales operations
+        Route::get('/sales', [SaleController::class, 'index']);
+        Route::get('/sales/{sale}', [SaleController::class, 'show']);
+        Route::put('/sales/{sale}', [SaleController::class, 'update']);
+        Route::delete('/sales/{sale}', [SaleController::class, 'destroy']);
 
-    // purchases
-    Route::apiResource('/purchases', PurchaseController::class);
+        // Stock Management
+        Route::get('/stock', [StockController::class, 'index']);
+        Route::get('/lowstock', [StockController::class, 'lowStock']);
+        Route::put('/adjustment/{id}', [StockController::class, 'adjustment']);
 
-    // sales
-    Route::apiResource('/sales', SaleController::class);
+        // Dashboard
+        Route::get('/dashboard', [DashboardController::class, 'index']);
 
-    //Stock Management
-    Route::get('/stock', [StockController::class, 'index']);
-    Route::get('/lowstock', [StockController::class, 'lowStock']);
-    Route::put('/adjustment/{id}', [StockController::class,'adjustment']);
-    
-    //total Products, Total Sales, Total Purchases,  Total Revenue
-    Route::get('/dashboard', [DashboardController::class, 'index']);
+    });
 });
+
 
 
 

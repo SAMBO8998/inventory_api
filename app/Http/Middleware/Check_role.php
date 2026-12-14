@@ -13,8 +13,15 @@ class Check_role
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, 
+    ...$roles): Response
     {
+        if(!$request->user() || !in_array($request->user()->role, $roles)){
+            return response()->json([
+                'status' => false,
+                'message' => 'Unauthorized - Access Denied'
+            ], 403);
+        }
         return $next($request);
     }
 }

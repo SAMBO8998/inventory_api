@@ -1,6 +1,6 @@
 import { useState } from "react";
 import api from "../services/api";
-function ProductList({products, getProducts}) {
+function ProductList({Products, getProducts, setEditProduct}) {
     //delete product
     const deleteproducts = async (id) => {
         const confirmdelete = window.confirm("Are you sure you want to delete this product?");
@@ -33,7 +33,7 @@ function ProductList({products, getProducts}) {
                     </tr>
                 </thead>
                 <tbody>
-                    {products.map((product) => {
+                    {Products.map((product) => {
                         return (
                             <tr className="" key={product.id}>
                                 <td className="border p-2 bg-red-200">{product.id}</td>
@@ -42,8 +42,12 @@ function ProductList({products, getProducts}) {
                                 <td className="border p-2">{product.price}</td>
                                 <td className="border p-2">{product.quantity}</td>
                                 <td className="border p-2">{product.low_stock}</td>
-                                <td className="border p-2"><button onClick={() => deleteproducts(product.id)} className="bg-red-600 text-white px-3 py-1.5 rounded">Delete
-                                </button></td>
+                                <td className="border p-2"><button onClick={() => deleteproducts(product.id)} className="bg-red-600 text-white px-3 py-1.5 rounded">Delete</button>
+                                <button
+                                onClick={() => setEditProduct(product)}
+                                className="bg-yellow-500 text-white px-3 py-1.5 rounded">Edit</button></td>
+                                
+                                
                             </tr>
                         )
                     })}
@@ -53,3 +57,4 @@ function ProductList({products, getProducts}) {
     );
 }
 export default ProductList;
+

@@ -1,8 +1,8 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import api from "../services/api";
 
-function ProductForm({ getProducts }) {
+function ProductForm({ getProducts, editProduct, setEditProduct }) {
 
     const [name, setName] = useState("");
     const [sku, setSku] = useState("");
@@ -11,21 +11,39 @@ function ProductForm({ getProducts }) {
     const [low_stock, setLowStock] = useState("5");
     const [category_id, setCategoryId] = useState("");
 
-    const addProduct = async (e) => {
+    // Show Product Data when Edit
+    useEffect(() => {
+        if (editProduct) {
+            setName(editProduct.name);
+            setSku(editProduct.sku);
+            setPrice(editProduct.price);
+            setQuantity(editProduct.quantity);
+            setLowStock(editProduct.low_stock);
+            setCategoryId(editProduct.category_id);
+        }
+    }, [editProduct]);
 
+    // Add and Update Product
+    const saveProduct = async (e) => {
         e.preventDefault();
 
         try {
-            await api.post("/products", {
-                name: name,
-                sku: sku,
-                price: price,
-                quantity: quantity,
-                low_stock: low_stock,
-                category_id: category_id,
-            });
+            const data = {
+                name,
+                sku,
+                price,
+                quantity,
+                low_stock,
+                category_id,
+            };
 
-            alert("Product Added Successfully!");
+            if (editProduct) {
+                await api.put(`/products/${editProduct.id}`, data);
+                alert("Product Updated Successfully!");
+            } else {
+                await api.post("/products", data);
+                alert("Product Added Successfully!");
+            }
 
             // Clear Form
             setName("");
@@ -34,24 +52,36 @@ function ProductForm({ getProducts }) {
             setQuantity("");
             setLowStock("5");
             setCategoryId("");
+            setEditProduct(null);
 
             // Refresh Product List
             getProducts();
 
         } catch (error) {
             console.log(error.response?.data);
-            alert("Failed to Add Product!");
+            alert("Failed to Save Product!");
         }
+    };
+
+    // Cancel Edit
+    const cancelEdit = () => {
+        setName("");
+        setSku("");
+        setPrice("");
+        setQuantity("");
+        setLowStock("5");
+        setCategoryId("");
+        setEditProduct(null);
     };
 
     return (
         <div className="bg-white p-6 rounded-xl shadow mb-8">
 
             <h2 className="text-xl font-bold mb-4">
-                Add New Product
+                {editProduct ? "Edit Product" : "Add New Product"}
             </h2>
 
-            <form onSubmit={addProduct}>
+            <form onSubmit={saveProduct}>
 
                 <input
                     type="text"
@@ -111,14 +141,22 @@ function ProductForm({ getProducts }) {
                     type="submit"
                     className="bg-blue-600 text-white px-5 py-3 rounded-lg"
                 >
-                    Add Product
+                    {editProduct ? "Update Product" : "Add Product"}
                 </button>
 
-            </form>
+                {editProduct && (
+                    <button
+                        type="button"
+                        onClick={cancelEdit}
+                        className="bg-gray-500 text-white px-5 py-3 rounded-lg ml-3"
+                    >
+                        Cancel
+                    </button>
+                )}
 
+            </form>
         </div>
     );
 }
 
 export default ProductForm;
-

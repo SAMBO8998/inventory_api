@@ -1,4 +1,3 @@
-import { useState } from "react";
 import api from "../services/api";
 function ProductList({Products, getProducts, setEditProduct}) {
     //delete product
@@ -46,7 +45,6 @@ function ProductList({Products, getProducts, setEditProduct}) {
                                 <button
                                 onClick={() => setEditProduct(product)}
                                 className="bg-yellow-500 text-white px-3 py-1.5 rounded">Edit</button></td>
-                                
                                 
                             </tr>
                         )

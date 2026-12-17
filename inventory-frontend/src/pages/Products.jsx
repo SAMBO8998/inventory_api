@@ -3,43 +3,40 @@ import api from "../services/api";
 import Navbar from "../components/Navbar";
 import ProductForm from "../components/ProductForm";
 import ProductList from "../components/ProductList";
-import ProductEditForm from "../components/ProductEditForm";
-
-function Products(){
-    const [products, setproducts] = useState([]);
-    //edit
+function Products() {
+    const [products, setProducts] = useState([]);
     const [editProduct, setEditProduct] = useState(null);
-    //get products
-    const getproducts = async () => {
+    // Get Products
+    const getProducts = async () => {
         try {
             const response = await api.get("/products");
-            setproducts(response.data.data);
+            setProducts(response.data.data);
         } catch (error) {
             console.log(error.response?.data);
         }
     };
     useEffect(() => {
-        getproducts();
+        getProducts();
     }, []);
     return (
         <div className="min-h-screen bg-gray-100">
-            <Navbar/>
+            <Navbar />
             <div className="p-8">
-                <h1 className="text-3xl font-bold mb-6">Product Management</h1>
-                <ProductForm getproducts={getproducts}/>
+                <h1 className="text-3xl font-bold mb-6">
+                    Product Management
+                </h1>
+                <ProductForm
+                    getProducts={getProducts}
+                    editProduct={editProduct}
+                    setEditProduct={editProduct}
+                />
                 <ProductList
                     Products={products}
-                    getProducts={getproducts}
-                />  
-                <ProductEditForm
-                editProduct={editProduct}
-                getProducts={getproducts}
-                setEditProduct={setEditProduct}
-                
+                    getProducts={getProducts}
+                    setEditProduct={setEditProduct}
                 />
             </div>
         </div>
-    )
+    );
 }
 export default Products;
-

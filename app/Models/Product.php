@@ -14,4 +14,8 @@ class Product extends Model
         'quantity',
         'low_stock'
     ];
+    //category 
+    public function category(){
+        return $this->belongsTo(Category::class);
+    }
 }

@@ -1,4 +1,5 @@
 import api from "../services/api";
+import { Link } from "react-router-dom";
 function ProductList({Products, getProducts, setEditProduct}) {
     //delete product
     const deleteproducts = async (id) => {
@@ -28,6 +29,7 @@ function ProductList({Products, getProducts, setEditProduct}) {
                         <th className="border p-3">Price</th>
                         <th className="border p-3">Quantity</th>
                         <th className="border p-3">Low Stock</th>
+                        <th className="border p-3">Category</th>
                         <th className="border p-3">Action</th>
                     </tr>
                 </thead>
@@ -35,18 +37,21 @@ function ProductList({Products, getProducts, setEditProduct}) {
                     {Products.map((product) => {
                         return (
                             <tr className="" key={product.id}>
-                                <td className="border p-2 bg-red-200">{product.id}</td>
+                                <td className="border p-2">{product.id}</td>
                                 <td className="border p-2">{product.name}</td>
                                 <td className="border p-2">{product.sku}</td>
                                 <td className="border p-2">{product.price}</td>
                                 <td className="border p-2">{product.quantity}</td>
                                 <td className="border p-2">{product.low_stock}</td>
-                                <td className="border p-2"><button onClick={() => deleteproducts(product.id)} className="bg-red-600 text-white px-3 py-1.5 rounded">Delete</button>
+                                <td className="border p-2">{product.category?.name || "No Category"}</td>
+                                <td className="border p-2 text-center"><button onClick={() => deleteproducts(product.id)} className="bg-red-600 text-white px-3 py-1.5 rounded me-3">Delete</button>
                                 <button
                                 onClick={() => setEditProduct(product)}
-                                className="bg-yellow-500 text-white px-3 py-1.5 rounded">Edit</button></td>
+                                className="bg-yellow-500 text-white px-3 py-1.5 rounded me-3">Edit</button>
+                                <Link to={`/products/${product.id}`} className="bg-blue-400 px-2 py-1.5 rounded text-white">View</Link></td>
                                 
                             </tr>
+                            
                         )
                     })}
                 </tbody>

@@ -4,6 +4,21 @@ import api from "../services/api";
 
 function ProductForm({ getProducts, editProduct, setEditProduct }) {
 
+    //filter category
+    const [categories, setCategories] = useState([]);
+    const getCategories = async () => {
+        try {
+            const response = await api.get("/categories");
+            setCategories(response.data.data);
+        } catch (error) {
+            console.log(error.response?.data);
+        }
+    };
+
+    useEffect(() => {
+        getCategories();
+    }, []);
+
     const [name, setName] = useState("");
     const [sku, setSku] = useState("");
     const [price, setPrice] = useState("");
@@ -75,7 +90,7 @@ function ProductForm({ getProducts, editProduct, setEditProduct }) {
     };
 
     return (
-        <div className="bg-white p-6 rounded-xl shadow mb-8">
+        <div className="bg-white p-4 rounded-xl shadow mb-8 max-w-4xl">
 
             <h2 className="text-xl font-bold mb-4">
                 {editProduct ? "Edit Product" : "Add New Product"}
@@ -127,15 +142,15 @@ function ProductForm({ getProducts, editProduct, setEditProduct }) {
                     className="w-full border p-3 rounded-lg mb-3"
                     required
                 />
-
-                <input
-                    type="number"
-                    placeholder="Category ID"
-                    value={category_id}
-                    onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full border p-3 rounded-lg mb-3"
-                    required
-                />
+                <select value={category_id} onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full border p-3 rounded-lg mb-3">
+                <option value="">Select Categories</option>
+                {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                        {category.name}
+                    </option>
+                ))}
+                </select>
 
                 <button
                     type="submit"

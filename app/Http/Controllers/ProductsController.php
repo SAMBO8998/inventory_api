@@ -14,7 +14,7 @@ class ProductsController extends Controller
     //=============GET: Show all Products
     public function index()
     {
-        $product = Product::all();
+        $product = Product::with('category')->get();
         return response()->json([
             'status'    => true,
             'data'      => $product
